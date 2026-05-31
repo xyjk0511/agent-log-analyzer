@@ -186,6 +186,9 @@ func TestGenerateCreatesClaudePluginArtifact(t *testing.T) {
 		if len(recommendation.InstallPhases) == 0 || recommendation.Idempotent == nil {
 			t.Fatalf("recommendation %s missing machine-readable install control metadata: %#v", recommendation.ID, recommendation)
 		}
+		if recommendation.RollbackGuidance == "" {
+			t.Fatalf("recommendation %s missing rollback guidance: %#v", recommendation.ID, recommendation)
+		}
 	}
 	catalog := fileContent(t, artifact, "TOOL-CATALOG.json")
 	for _, want := range []string{
@@ -195,6 +198,7 @@ func TestGenerateCreatesClaudePluginArtifact(t *testing.T) {
 		`"post_install"`,
 		`"binary"`,
 		`"idempotent"`,
+		`"rollback_guidance"`,
 	} {
 		if !strings.Contains(catalog, want) {
 			t.Fatalf("TOOL-CATALOG.json missing %s:\n%s", want, catalog)
@@ -207,6 +211,7 @@ func TestGenerateCreatesClaudePluginArtifact(t *testing.T) {
 		"install_interactive is for human slash-command use only",
 		"marketplaces: add required marketplaces with marketplace_cli",
 		"verify: run post_install.verify_cli",
+		"Rollback guidance:",
 	} {
 		if !strings.Contains(toolingSkill, want) {
 			t.Fatalf("tooling setup skill missing %q:\n%s", want, toolingSkill)

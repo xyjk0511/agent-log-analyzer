@@ -143,6 +143,7 @@ type ToolRecommendation struct {
 	ConflictsWith      []string          `json:"conflicts_with,omitempty"`
 	AmbiguityWarning   string            `json:"ambiguity_warning,omitempty"`
 	VettingNotes       string            `json:"vetting_notes,omitempty"`
+	RollbackGuidance   string            `json:"rollback_guidance,omitempty"`
 }
 
 type BinaryCheck struct {
@@ -586,6 +587,9 @@ func toolCatalogJSON(recommendations []ToolRecommendation) string {
 
 func enrichToolRecommendation(rec ToolRecommendation) ToolRecommendation {
 	rec = enrichInstallAutomation(rec)
+	if rec.RollbackGuidance == "" {
+		rec.RollbackGuidance = remediationRollbackGuidance(rec.ID, rec.RequiredBinary)
+	}
 	if tool, ok := analyzer.GetTool(recommendationRegistryID(rec.ID)); ok {
 		if rec.RiskLevel == "" {
 			rec.RiskLevel = string(tool.InstallRisk)
@@ -607,6 +611,9 @@ func enrichToolRecommendation(rec ToolRecommendation) ToolRecommendation {
 		}
 		if rec.VettingNotes == "" {
 			rec.VettingNotes = tool.Notes
+		}
+		if rec.RollbackGuidance == "" {
+			rec.RollbackGuidance = tool.RollbackGuidance
 		}
 		return rec
 	}
@@ -792,6 +799,30 @@ func remediationConflicts(id analyzer.ToolID) []string {
 		return []string{"caveman"}
 	default:
 		return nil
+	}
+}
+
+func remediationRollbackGuidance(id string, requiredBinary string) string {
+	switch id {
+	case "context-mode":
+		return "Uninstall the context-mode Claude Code plugin with Claude Code's plugin management command or UI, then restart Claude Code to remove the MCP/tooling surface from the session."
+	case "rtk":
+		return "Remove any RTK shell hook from `.claude/settings.json`, restart the session, and uninstall the reviewed rtk-ai/rtk binary with the same package manager used to install it."
+	case "grepai":
+		return "Stop any running `grepai watch` process, remove project indexes created for the workspace, and uninstall grepai with the same package manager used to install it."
+	case "semble":
+		return "Remove the Semble binary and any workspace indexes/configuration created during setup; keep path-limited configuration disabled until the user explicitly opts in again."
+	case "ccusage":
+		return "No persistent install is required for `npx ccusage@latest`; remove any pinned wrapper or local package install if one was created."
+	case "typescript-lsp", "pyright-lsp", "gopls-lsp", "rust-analyzer-lsp", "php-lsp", "github", "notion", "linear", "sentry", "supabase":
+		return "Uninstall the Claude Code plugin with Claude Code's plugin management command or UI, remove any separately installed required binary if it is no longer used, then restart Claude Code."
+	case "inspect-language-stack":
+		return "Manual-review placeholder only; no tool is installed unless the user later approves a specific recommendation."
+	default:
+		if requiredBinary != "" {
+			return "Uninstall `" + requiredBinary + "` with the same package manager used to install it, remove any workspace configuration created during setup, and rerun the verification command to confirm it is absent."
+		}
+		return "Undo the documented install steps, remove any workspace configuration created during setup, and rerun the verification command before recommending the tool again."
 	}
 }
 
@@ -1344,6 +1375,11 @@ func recommendationMarkdown(recommendations []ToolRecommendation) string {
 			b.WriteString("  Idempotent: `")
 			b.WriteString(fmt.Sprintf("%t", *rec.Idempotent))
 			b.WriteString("`\n")
+		}
+		if rec.RollbackGuidance != "" {
+			b.WriteString("  Rollback guidance: ")
+			b.WriteString(rec.RollbackGuidance)
+			b.WriteString("\n")
 		}
 		b.WriteString("  Source: ")
 		b.WriteString(rec.Source)

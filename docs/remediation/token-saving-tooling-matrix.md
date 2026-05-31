@@ -26,20 +26,20 @@ This matrix is the paid remediation allowlist. The plugin may recommend only the
 
 These tools reduced published API-rate cost in 3/3 repeated runs on the noisy benchmark. They are still conditional because each targets a specific token category.
 
-| Tool | Source | Primary category | Mean published API-rate savings | Product decision |
-| --- | --- | --- | ---: | --- |
-| Semble | https://github.com/MinishLab/semble | Path-limited semantic retrieval | `41.5%` | Recommend for repeated file reads when bounded local retrieval replaces broad reads. |
-| context-mode | https://github.com/mksglu/context-mode | Tool-output/input-context batching | `20.4%` | Recommend for tool-output bloat or context-growth spikes; note that visible output rose on average. |
-| RTK | https://github.com/rtk-ai/rtk | Explicit shell-output compression | `18.2%` | Recommend explicit commands first; global hooks require separate approval. |
-| grepai | https://github.com/yoanbernabeu/grepai | Path-constrained compact retrieval | `14.5%` | Recommend only with small limits and path filters. |
+| Tool | Source | License check | Install / verify | Rollback | Primary category | Mean published API-rate savings | Product decision |
+| --- | --- | --- | --- | --- | --- | ---: | --- |
+| Semble | https://github.com/MinishLab/semble | MIT | Review upstream first; verify with `semble --help` after installing the reviewed binary. | Remove the Semble binary and any workspace indexes/configuration created during setup. | Path-limited semantic retrieval | `41.5%` | Recommend for repeated file reads when bounded local retrieval replaces broad reads. |
+| context-mode | https://github.com/mksglu/context-mode | Other; review upstream terms before installing | `claude plugin marketplace add mksglu/context-mode`, `claude plugin install context-mode@context-mode`; verify with `/context-mode:ctx-doctor` and `claude plugin list --json`. | Uninstall the context-mode Claude Code plugin with Claude Code's plugin management command or UI, then restart Claude Code. | Tool-output/input-context batching | `20.4%` | Recommend for tool-output bloat or context-growth spikes; note that visible output rose on average. |
+| RTK | https://github.com/rtk-ai/rtk | Apache-2.0 | Review upstream first; macOS path is `brew install rtk`; verify with `rtk --help`. | Remove any RTK hook from `.claude/settings.json`, restart the session, and uninstall the reviewed rtk-ai/rtk binary with the same package manager used to install it. | Explicit shell-output compression | `18.2%` | Recommend explicit commands first; global hooks require separate approval. |
+| grepai | https://github.com/yoanbernabeu/grepai | MIT | `brew install yoanbernabeu/tap/grepai`, `grepai init`, `grepai watch`; verify with `grepai --help`. | Stop `grepai watch`, remove project indexes created for the workspace, and uninstall grepai with the same package manager used to install it. | Path-constrained compact retrieval | `14.5%` | Recommend only with small limits and path filters. |
 
 ## Measurement, Not Reduction
 
-| Tool | Source | Decision |
-| --- | --- | --- |
-| ccusage | https://github.com/ryoppippi/ccusage | Use as independent accounting if users want it; never label as a direct token reducer. |
-| ccstatusline | https://github.com/sirmalloc/ccstatusline | Use as optional awareness outside the prompt path; never label as a direct reducer. |
-| Claude Code Usage Monitor / Tracker | Public usage monitor projects | Optional visibility tools; keep outside the generated paid pack unless the user asks for monitoring. |
+| Tool | Source | License check | Install / verify | Rollback | Decision |
+| --- | --- | --- | --- | --- | --- |
+| ccusage | https://github.com/ryoppippi/ccusage | Other; review upstream terms before persistent use | `npx ccusage@latest`; verify with `npx ccusage@latest --help`. | No persistent install is required for the `npx` path; remove any pinned wrapper or local package install if one was created. | Use as independent accounting if users want it; never label as a direct token reducer. |
+| ccstatusline | https://github.com/sirmalloc/ccstatusline | MIT | Manual opt-in only; verify against upstream instructions before adding a statusline config. | Remove the statusline command/config from Claude Code settings and restart the session. | Use as optional awareness outside the prompt path; never label as a direct reducer. |
+| Claude Code Usage Monitor / Tracker | Public usage monitor projects | Varies by project | Manual opt-in only; verify source, license, and required local data access before installing. | Remove the monitor process/config and any local storage it created. | Optional visibility tools; keep outside the generated paid pack unless the user asks for monitoring. |
 
 ## Removed From Default Recommendations
 
